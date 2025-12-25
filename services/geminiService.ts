@@ -1,7 +1,7 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { VibeState, Artwork } from "../types";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || process.env.API_KEY });
 
 export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]> => {
   const modelName = 'gemini-3-pro-preview'; 

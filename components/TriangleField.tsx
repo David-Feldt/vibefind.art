@@ -35,8 +35,8 @@ const TriangleField: React.FC<Props> = ({ onChange, onNext }) => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-6">
-      <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-white/90">What does my eye notice first?</h2>
-      <p className="text-white/30 mb-16 italic font-light">Most answers live somewhere in between.</p>
+      <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What does my eye notice first?</h2>
+      <p className="text-[#2C2C2C]/50 mb-16 italic font-light">Most answers live somewhere in between.</p>
 
       <div 
         ref={containerRef}
@@ -51,17 +51,17 @@ const TriangleField: React.FC<Props> = ({ onChange, onNext }) => {
         onTouchStart={handleMove}
       >
         <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible">
-          <polygon points="50,5 5,95 95,95" className="fill-white/5 stroke-white/10 stroke-[0.5]" />
-          <circle cx={pos.x} cy={pos.y} r="2" className="fill-white shadow-[0_0_10px_white]" />
+          <polygon points="50,5 5,95 95,95" className="fill-[#2C2C2C]/10 stroke-[#2C2C2C]/20 stroke-[0.5]" />
+          <circle cx={pos.x} cy={pos.y} r="2" className="fill-[#2C2C2C] shadow-[0_0_10px_rgba(44,44,44,0.5)]" />
         </svg>
-        <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.3em] uppercase opacity-40">Color & Atmosphere</span>
-        <span className="absolute -bottom-8 left-0 text-[10px] tracking-[0.3em] uppercase opacity-40">Structure</span>
-        <span className="absolute -bottom-8 right-0 text-[10px] tracking-[0.3em] uppercase opacity-40">Abstraction</span>
+        <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Color & Atmosphere</span>
+        <span className="absolute -bottom-8 left-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Structure</span>
+        <span className="absolute -bottom-8 right-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Abstraction</span>
       </div>
 
       <button
         onClick={onNext}
-        className="mt-20 px-12 py-3 rounded-full border border-white/10 text-[10px] tracking-[0.4em] uppercase hover:bg-white hover:text-black transition-all duration-700"
+        className="mt-20 px-12 py-3 rounded-full border border-[#2C2C2C]/20 text-[10px] tracking-[0.4em] uppercase hover:bg-[#2C2C2C] hover:text-[#F5F5DC] transition-all duration-700"
       >
         Next Step
       </button>

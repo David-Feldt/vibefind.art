@@ -11,8 +11,8 @@
   <style>
     body {
       margin: 0;
-      background-color: #000;
-      color: #fff;
+      background-color: #F5F5DC;
+      color: #2C2C2C;
       font-family: 'Inter', sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
@@ -23,17 +23,19 @@
     /* Custom Slider */
     input[type='range'] {
       -webkit-appearance: none;
-      background: rgba(255, 255, 255, 0.1);
+      appearance: none;
+      background: rgba(44, 44, 44, 0.2);
       height: 1px;
     }
     input[type='range']::-webkit-slider-thumb {
       -webkit-appearance: none;
+      appearance: none;
       height: 12px;
       width: 12px;
       border-radius: 50%;
-      background: #ffffff;
+      background: #2C2C2C;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 10px rgba(44, 44, 44, 0.4);
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
@@ -56,6 +58,6 @@
 </head>
 <body>
   <div id="root"></div>
-  <script type="module" src="index.tsx"></script>
+  <script type="module" src="/index.tsx"></script>
 </body>
 </html>
