@@ -12,7 +12,7 @@ const App: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [vibe, setVibe] = useState<VibeState>({
     subject: '',
-    visualLogic: { colorWeight: 0.33, structureWeight: 0.33, abstractionWeight: 0.33 },
+    visualLogic: { structure: 0.5, vibrancy: 0.5 },
     meaningShape: 0.5,
     emotionalTone: { intensity: 0.5, harmony: 0.5 }
   });
@@ -41,7 +41,7 @@ const App: React.FC = () => {
     setResults([]);
     setVibe({
       subject: '',
-      visualLogic: { colorWeight: 0.33, structureWeight: 0.33, abstractionWeight: 0.33 },
+      visualLogic: { structure: 0.5, vibrancy: 0.5 },
       meaningShape: 0.5,
       emotionalTone: { intensity: 0.5, harmony: 0.5 }
     });

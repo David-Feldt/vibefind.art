@@ -1,12 +1,12 @@
 import React, { useState, useRef } from 'react';
 
 interface Props {
-  onChange: (weights: { colorWeight: number; structureWeight: number; abstractionWeight: number }) => void;
+  onChange: (values: { structure: number; vibrancy: number }) => void;
   onNext: () => void;
 }
 
 const TriangleField: React.FC<Props> = ({ onChange, onNext }) => {
-  const [pos, setPos] = useState({ x: 50, y: 55 });
+  const [pos, setPos] = useState({ x: 50, y: 50 });
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
@@ -18,45 +18,57 @@ const TriangleField: React.FC<Props> = ({ onChange, onNext }) => {
     const x = ((cx - rect.left) / rect.width) * 100;
     const y = ((cy - rect.top) / rect.height) * 100;
     
-    setPos({ x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) });
-
-    // Approximate Barycentric logic for weights
-    const wA = (100 - y) / 100; // Color (top)
-    const wB = (x / 100) * (y / 100); // Concept (right)
-    const wC = ((100 - x) / 100) * (y / 100); // Structure (left)
-    const total = wA + wB + wC;
+    const clampedX = Math.max(0, Math.min(100, x));
+    const clampedY = Math.max(0, Math.min(100, y));
     
+    setPos({ x: clampedX, y: clampedY });
+
+    // X-axis: 0 = Abstract (left), 100 = Structure (right)
+    // Y-axis: 0 = Muted (top), 100 = Vibrant (bottom)
     onChange({
-      colorWeight: wA / total,
-      abstractionWeight: wB / total,
-      structureWeight: wC / total
+      structure: clampedX / 100, // 0 to 1, where 0 = Abstract, 1 = Structure
+      vibrancy: clampedY / 100    // 0 to 1, where 0 = Muted, 1 = Vibrant
     });
   };
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-6">
-      <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What does my eye notice first?</h2>
-      <p className="text-[#2C2C2C]/50 mb-16 italic font-light">Most answers live somewhere in between.</p>
+      <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What is the visual logic of this concept?</h2>
+      <p className="text-[#2C2C2C]/50 mb-16 italic font-light">Place a point where it feels right.</p>
 
-      <div 
-        ref={containerRef}
-        className="relative w-80 h-80 md:w-96 md:h-96 cursor-crosshair touch-none"
-        onMouseDown={(e) => {
-          handleMove(e);
-          const onMove = (me: MouseEvent) => handleMove(me as any);
-          const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
-          window.addEventListener('mousemove', onMove);
-          window.addEventListener('mouseup', onUp);
-        }}
-        onTouchStart={handleMove}
-      >
-        <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible">
-          <polygon points="50,5 5,95 95,95" className="fill-[#2C2C2C]/10 stroke-[#2C2C2C]/20 stroke-[0.5]" />
-          <circle cx={pos.x} cy={pos.y} r="2" className="fill-[#2C2C2C] shadow-[0_0_10px_rgba(44,44,44,0.5)]" />
-        </svg>
-        <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Color & Atmosphere</span>
-        <span className="absolute -bottom-8 left-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Structure</span>
-        <span className="absolute -bottom-8 right-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Abstraction</span>
+      <div className="relative">
+        <div 
+          ref={containerRef}
+          className="relative w-80 h-80 md:w-96 md:h-96 border border-[#2C2C2C]/20 cursor-crosshair touch-none bg-[#F5F5DC]"
+          onMouseDown={(e) => {
+            handleMove(e);
+            const onMove = (me: MouseEvent) => handleMove(me as any);
+            const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          }}
+          onTouchStart={handleMove}
+        >
+          {/* Grid lines */}
+          <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
+            {/* Vertical center line */}
+            <line x1="50" y1="0" x2="50" y2="100" className="stroke-[#2C2C2C]/10 stroke-[0.5]" />
+            {/* Horizontal center line */}
+            <line x1="0" y1="50" x2="100" y2="50" className="stroke-[#2C2C2C]/10 stroke-[0.5]" />
+          </svg>
+          
+          {/* Point indicator */}
+          <div 
+            className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-[#2C2C2C] shadow-[0_0_15px_rgba(44,44,44,0.4)] transition-all duration-75 bg-[#F5F5DC]/80"
+            style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+          />
+        </div>
+        
+        {/* Axis labels */}
+        <span className="absolute -top-8 left-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Abstract</span>
+        <span className="absolute -top-8 right-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Structure</span>
+        <span className="absolute -left-20 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Muted</span>
+        <span className="absolute -right-20 top-1/2 -translate-y-1/2 rotate-90 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Vibrant</span>
       </div>
 
       <button

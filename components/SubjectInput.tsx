@@ -8,8 +8,8 @@ interface Props {
 
 const SubjectInput: React.FC<Props> = ({ value, onChange, onNext }) => (
   <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-6">
-    <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What's the overall idea?</h2>
-    <p className="text-[#2C2C2C]/50 mb-16 italic font-light">Not what it means. Not what it represents. Just what appears.</p>
+    <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What's the overall concept?</h2>
+    <p className="text-[#2C2C2C]/50 mb-16 italic font-light">This can be a vibe, an idea, an aesthetic, a theme, anything</p>
     
     <div className="w-full max-w-xl">
       <input

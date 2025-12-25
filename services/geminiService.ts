@@ -13,7 +13,7 @@ export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]
     
     User Vibe Context:
     - Subject/Idea: "${vibe.subject}"
-    - Visual Logic: ${vibe.visualLogic.colorWeight > 0.4 ? 'Atmospheric/Color-heavy' : vibe.visualLogic.structureWeight > 0.4 ? 'Structured/Linear' : 'Abstract/Conceptual'}.
+    - Visual Logic: ${vibe.visualLogic.structure > 0.5 ? 'Structured' : 'Abstract'} (${(vibe.visualLogic.structure * 100).toFixed(0)}% structured), ${vibe.visualLogic.vibrancy > 0.5 ? 'Vibrant' : 'Muted'} (${(vibe.visualLogic.vibrancy * 100).toFixed(0)}% vibrant).
     - Meaning/State: ${vibe.meaningShape > 0.5 ? 'Static/Being' : 'Active/Happening'}.
     - Emotional Tone: Intensity ${vibe.emotionalTone.intensity.toFixed(1)}, Harmony ${vibe.emotionalTone.harmony.toFixed(1)}.
 

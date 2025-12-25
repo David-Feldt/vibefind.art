@@ -1,9 +1,8 @@
 export interface VibeState {
   subject: string;
   visualLogic: {
-    colorWeight: number;
-    structureWeight: number;
-    abstractionWeight: number;
+    structure: number; // 0 = Abstract, 1 = Structure
+    vibrancy: number; // 0 = Muted, 1 = Vibrant
   };
   meaningShape: number; // 0 to 1
   emotionalTone: {
