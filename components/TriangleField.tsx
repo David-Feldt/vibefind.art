@@ -32,43 +32,63 @@ const TriangleField: React.FC<Props> = ({ onChange, onNext }) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-6">
-      <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What is the visual logic of this concept?</h2>
-      <p className="text-[#2C2C2C]/50 mb-16 italic font-light">Place a point where it feels right.</p>
+    <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-4 sm:px-6">
+      <h2 className="serif text-4xl sm:text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90 text-center">What is the visual logic of this concept?</h2>
+      <p className="text-[#2C2C2C]/50 mb-8 sm:mb-16 italic font-light text-center">Place a point where it feels right.</p>
 
-      <div className="relative">
-        <div 
-          ref={containerRef}
-          className="relative w-80 h-80 md:w-96 md:h-96 border border-[#2C2C2C]/20 cursor-crosshair touch-none bg-[#F5F5DC]"
-          onMouseDown={(e) => {
-            handleMove(e);
-            const onMove = (me: MouseEvent) => handleMove(me as any);
-            const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
-            window.addEventListener('mousemove', onMove);
-            window.addEventListener('mouseup', onUp);
-          }}
-          onTouchStart={handleMove}
-        >
-          {/* Grid lines */}
-          <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
-            {/* Vertical center line */}
-            <line x1="50" y1="0" x2="50" y2="100" className="stroke-[#2C2C2C]/10 stroke-[0.5]" />
-            {/* Horizontal center line */}
-            <line x1="0" y1="50" x2="100" y2="50" className="stroke-[#2C2C2C]/10 stroke-[0.5]" />
-          </svg>
-          
-          {/* Point indicator */}
-          <div 
-            className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-[#2C2C2C] shadow-[0_0_15px_rgba(44,44,44,0.4)] transition-all duration-75 bg-[#F5F5DC]/80"
-            style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-          />
+      <div className="relative w-full max-w-md mx-auto">
+        {/* Top label */}
+        <div className="flex justify-center items-center mb-2">
+          <span className="text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap">Abstract</span>
         </div>
         
-        {/* Axis labels */}
-        <span className="absolute -top-8 left-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Abstract</span>
-        <span className="absolute -top-8 right-0 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Structure</span>
-        <span className="absolute -left-20 top-1/2 -translate-y-1/2 -rotate-90 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Muted</span>
-        <span className="absolute -right-20 top-1/2 -translate-y-1/2 rotate-90 text-[10px] tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C]">Vibrant</span>
+        {/* Plot container with side labels */}
+        <div className="relative flex items-center justify-center gap-2 sm:gap-4">
+          {/* Left label */}
+          <div className="flex items-center justify-center flex-shrink-0" style={{ width: '3rem', minWidth: '3rem' }}>
+            <span className="text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap -rotate-90 origin-center">Muted</span>
+          </div>
+          
+          {/* Plot */}
+          <div className="relative flex-1 aspect-square max-w-[20rem]">
+            <div 
+              ref={containerRef}
+              className="relative w-full h-full border border-[#2C2C2C]/20 cursor-crosshair touch-none bg-[#F5F5DC]"
+              onMouseDown={(e) => {
+                handleMove(e);
+                const onMove = (me: MouseEvent) => handleMove(me as any);
+                const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('mouseup', onUp);
+              }}
+              onTouchStart={handleMove}
+            >
+              {/* Grid lines */}
+              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full">
+                {/* Vertical center line */}
+                <line x1="50" y1="0" x2="50" y2="100" className="stroke-[#2C2C2C]/10 stroke-[0.5]" />
+                {/* Horizontal center line */}
+                <line x1="0" y1="50" x2="100" y2="50" className="stroke-[#2C2C2C]/10 stroke-[0.5]" />
+              </svg>
+              
+              {/* Point indicator */}
+              <div 
+                className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-[#2C2C2C] shadow-[0_0_15px_rgba(44,44,44,0.4)] transition-all duration-75 bg-[#F5F5DC]/80"
+                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+              />
+            </div>
+          </div>
+          
+          {/* Right label */}
+          <div className="flex items-center justify-center flex-shrink-0" style={{ width: '3rem', minWidth: '3rem' }}>
+            <span className="text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap rotate-90 origin-center">Vibrant</span>
+          </div>
+        </div>
+        
+        {/* Bottom label */}
+        <div className="flex justify-center items-center mt-2">
+          <span className="text-[9px] sm:text-[10px] tracking-[0.2em] sm:tracking-[0.3em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap">Structure</span>
+        </div>
       </div>
 
       <button

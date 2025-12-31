@@ -23,33 +23,55 @@ const EmotionPlane: React.FC<Props> = ({ onChange, onNext }) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-6">
-      <h2 className="serif text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90">What mood am I tuning toward?</h2>
-      <p className="text-[#2C2C2C]/50 mb-16 italic font-light">Place a point where it feels right.</p>
+    <div className="flex flex-col items-center justify-center min-h-[70vh] animate-fade-in px-4 sm:px-6">
+      <h2 className="serif text-4xl sm:text-5xl md:text-6xl font-light mb-4 text-[#2C2C2C]/90 text-center">What mood am I tuning toward?</h2>
+      <p className="text-[#2C2C2C]/50 mb-8 sm:mb-16 italic font-light text-center">Place a point where it feels right.</p>
 
-      <div className="relative">
-        <div 
-          ref={containerRef}
-          className="w-80 h-80 md:w-96 md:h-96 bg-gradient-to-br from-indigo-200/30 via-[#F5F5DC] to-rose-200/30 border border-[#2C2C2C]/20 cursor-crosshair touch-none relative"
-          onMouseDown={(e) => {
-            handleMove(e);
-            const move = (me: MouseEvent) => handleMove(me as any);
-            const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
-            window.addEventListener('mousemove', move);
-            window.addEventListener('mouseup', up);
-          }}
-          onTouchStart={handleMove}
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(44,44,44,0.05)_0%,transparent_100%)]" />
-          <div 
-            className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border border-[#2C2C2C] shadow-[0_0_15px_rgba(44,44,44,0.4)] transition-all duration-75 bg-[#2C2C2C]/20"
-            style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-          />
+      <div className="relative w-full max-w-md mx-auto">
+        {/* Top label */}
+        <div className="flex justify-center items-center mb-2">
+          <span className="text-[7px] sm:text-[8px] tracking-[0.3em] sm:tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap">Intense</span>
         </div>
-        <span className="absolute -top-8 left-1/2 -translate-x-1/2 text-[8px] tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C]">Intense</span>
-        <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[8px] tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C]">Calm</span>
-        <span className="absolute top-1/2 -left-16 -translate-y-1/2 -rotate-90 text-[8px] tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C]">Harmonious</span>
-        <span className="absolute top-1/2 -right-16 -translate-y-1/2 rotate-90 text-[8px] tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C]">Unsettling</span>
+        
+        {/* Plot container with side labels */}
+        <div className="relative flex items-center justify-center gap-2 sm:gap-4">
+          {/* Left label */}
+          <div className="flex items-center justify-center flex-shrink-0" style={{ width: '3rem', minWidth: '3rem' }}>
+            <span className="text-[7px] sm:text-[8px] tracking-[0.3em] sm:tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap -rotate-90 origin-center">Harmonious</span>
+          </div>
+          
+          {/* Plot */}
+          <div className="relative flex-1 aspect-square max-w-[20rem]">
+            <div 
+              ref={containerRef}
+              className="w-full h-full bg-gradient-to-br from-indigo-200/30 via-[#F5F5DC] to-rose-200/30 border border-[#2C2C2C]/20 cursor-crosshair touch-none relative"
+              onMouseDown={(e) => {
+                handleMove(e);
+                const move = (me: MouseEvent) => handleMove(me as any);
+                const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up); };
+                window.addEventListener('mousemove', move);
+                window.addEventListener('mouseup', up);
+              }}
+              onTouchStart={handleMove}
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(44,44,44,0.05)_0%,transparent_100%)]" />
+              <div 
+                className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border border-[#2C2C2C] shadow-[0_0_15px_rgba(44,44,44,0.4)] transition-all duration-75 bg-[#2C2C2C]/20"
+                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+              />
+            </div>
+          </div>
+          
+          {/* Right label */}
+          <div className="flex items-center justify-center flex-shrink-0" style={{ width: '3rem', minWidth: '3rem' }}>
+            <span className="text-[7px] sm:text-[8px] tracking-[0.3em] sm:tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap rotate-90 origin-center">Unsettling</span>
+          </div>
+        </div>
+        
+        {/* Bottom label */}
+        <div className="flex justify-center items-center mt-2">
+          <span className="text-[7px] sm:text-[8px] tracking-[0.3em] sm:tracking-[0.4em] uppercase opacity-50 text-[#2C2C2C] whitespace-nowrap">Calm</span>
+        </div>
       </div>
 
       <button

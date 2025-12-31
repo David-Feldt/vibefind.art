@@ -8,8 +8,13 @@ export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]
 
   const prompt = `
     Find 4-6 REAL historical paintings or artworks that match this specific visual and emotional vibe.
-    
-    Instead of finding image URLs, identify the dominant color palette of each masterpiece.
+        
+    Interpret the vibe using established art-historical concepts, including:
+    - Composition (symmetry vs dynamism, balance, spatial order)
+    - Color theory (warm vs cool dominance, tonal range, contrast)
+    - Movement and energy (static contemplation vs active motion)
+    - Emotional affect (e.g., serenity, tension, melancholy, awe)
+    - Typical characteristics of major art periods or movements
     
     User Vibe Context:
     - Subject/Idea: "${vibe.subject}"

@@ -1,13 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" style="color-scheme: light;">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#F5F5DC">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Art Vibe Finder</title>
+  <title>Vibe Find Art</title>
   <link rel="icon" type="image/x-icon" href="/vibefind/favicon.ico">
   <link rel="icon" type="image/png" sizes="16x16" href="/vibefind/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/vibefind/favicon-32x32.png">
@@ -20,25 +16,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
   <style>
-    :root {
-      color-scheme: light;
-    }
-    html {
-      color-scheme: light;
-    }
     body {
       margin: 0;
-      background-color: #F5F5DC !important;
-      color: #2C2C2C !important;
+      background-color: #F5F5DC;
+      color: #2C2C2C;
       font-family: 'Inter', sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-    }
-    @media (prefers-color-scheme: dark) {
-      body {
-        background-color: #F5F5DC !important;
-        color: #2C2C2C !important;
-      }
     }
     .serif {
       font-family: 'Cormorant Garamond', serif;
@@ -68,17 +52,6 @@
       animation: fadeIn 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
-<script>
-  // Force light mode
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    document.documentElement.style.colorScheme = 'light';
-  }
-  // Prevent dark mode on iOS Safari
-  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', '#F5F5DC');
-  }
-</script>
 <script type="importmap">
 {
   "imports": {
