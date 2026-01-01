@@ -70,7 +70,7 @@ const App: React.FC = () => {
                         <p className="text-[10px] tracking-[0.5em] uppercase opacity-40 italic">Searching Art History Archives...</p>
 
             <img 
-              src="/vibefind/coyote2.gif" 
+              src="/coyote2.gif" 
               alt="Loading..." 
               className="max-w-md w-full h-auto mb-8"
             />
