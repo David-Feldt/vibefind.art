@@ -10,8 +10,8 @@ const VibeAtmosphere: React.FC<{
   palette: string[]; 
   alt: string; 
   href: string;
-  wikipediaImageUrl?: string;
-}> = ({ palette, alt, href, wikipediaImageUrl }) => {
+  imageUrl?: string;
+}> = ({ palette, alt, href, imageUrl }) => {
   // Construct a complex radial gradient from the palette
   const gradient = palette.length > 0 
     ? `radial-gradient(circle at 20% 30%, ${palette[0]} 0%, transparent 70%),
@@ -29,22 +29,21 @@ const VibeAtmosphere: React.FC<{
       className="relative w-full h-full block group overflow-hidden bg-[#E8E8D8] cursor-pointer"
       title={`Click to view original: ${alt}`}
     >
-      {/* Wikipedia image if available - show prominently without heavy blur */}
-      {wikipediaImageUrl ? (
+      {/* Show image if available, otherwise show gradient */}
+      {imageUrl ? (
         <>
           <img 
-            src={wikipediaImageUrl}
+            src={imageUrl}
             alt={alt}
             className="absolute inset-0 w-full h-full object-cover"
           />
-          {/* Subtle gradient overlay for Wikipedia images */}
+          {/* Subtle gradient overlay for images */}
           <div 
             className="absolute inset-0 transition-opacity duration-700 opacity-0 group-hover:opacity-20"
             style={{ background: gradient }}
           />
         </>
       ) : (
-        /* Gradient overlay only when no Wikipedia image */
         <div 
           className="absolute inset-0 transition-transform duration-[3s] group-hover:scale-125 blur-3xl opacity-50 group-hover:opacity-70"
           style={{ background: gradient }}
@@ -53,7 +52,7 @@ const VibeAtmosphere: React.FC<{
       
       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[#2C2C2C]/10 backdrop-blur-sm">
         <div className="text-[10px] tracking-[0.5em] uppercase text-[#2C2C2C] font-medium border border-[#2C2C2C]/30 px-6 py-2 rounded-full bg-[#F5F5DC]/80">
-          {wikipediaImageUrl ? 'View on Wikipedia' : 'View Original'}
+          View Original
         </div>
       </div>
       
@@ -80,8 +79,8 @@ const ArtworkResult: React.FC<Props> = ({ artworks, onReset }) => (
             <VibeAtmosphere 
               palette={art.palette} 
               alt={art.title} 
-              href={art.wikipediaUrl || art.sourceUrl}
-              wikipediaImageUrl={art.wikipediaImageUrl}
+              href={art.sourceUrl}
+              imageUrl={art.imageUrl}
             />
           </div>
           

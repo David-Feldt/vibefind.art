@@ -1,81 +1,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { VibeState, Artwork } from "../types";
+import { fetchPaintingImage } from "./wikiService";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || process.env.API_KEY });
-
-/**
- * Fetches Wikipedia data for an artwork
- * Returns Wikipedia page URL and image URL if found, null otherwise
- */
-const fetchWikipediaData = async (title: string, artist: string): Promise<{
-  wikipediaUrl: string | null;
-  wikipediaImageUrl: string | null;
-}> => {
-  try {
-    // Normalize title for Wikipedia URL format
-    const normalizeTitle = (str: string) => {
-      return str
-        .trim()
-        .replace(/\s+/g, '_')
-        .replace(/"/g, '');
-    };
-
-    // Try multiple search strategies in order of preference
-    const searchQueries = [
-      normalizeTitle(title), // Direct title match (e.g., "Composition_VIII")
-      `${normalizeTitle(title)}_(${normalizeTitle(artist)})`, // Title (Artist) format
-      `${normalizeTitle(title)}_by_${normalizeTitle(artist)}`, // Title by Artist format
-    ];
-
-    for (const query of searchQueries) {
-      try {
-        const searchUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
-        
-        const response = await fetch(searchUrl, {
-          headers: {
-            'User-Agent': 'VibeFindArt/1.0 (https://vibefind.art)'
-          }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const wikipediaUrl = data.content_urls?.desktop?.page || null;
-          const wikipediaImageUrl = data.thumbnail?.source || null;
-          const extract = (data.extract || '').toLowerCase();
-          const pageTitle = (data.title || '').toLowerCase();
-          const titleLower = title.toLowerCase();
-
-          // Basic check: if page title contains the artwork title, it's likely correct
-          // Also check if extract mentions it's a painting/artwork
-          const isLikelyArtwork = 
-            pageTitle.includes(titleLower.split(' ')[0]) || // Title matches
-            extract.includes('painting') ||
-            extract.includes('artwork') ||
-            extract.includes('canvas');
-
-          // Only exclude if it's clearly an artist biography page
-          const isArtistBio = extract.includes('was an artist') || 
-                            extract.includes('was a painter') ||
-                            (extract.includes('born') && extract.includes('died') && !extract.includes('painting'));
-
-          // Return if we have a URL and it's likely an artwork (or at least not clearly an artist bio)
-          if (wikipediaUrl && (isLikelyArtwork || !isArtistBio)) {
-            return { wikipediaUrl, wikipediaImageUrl };
-          }
-        }
-      } catch (err) {
-        // Continue to next search query
-        continue;
-      }
-    }
-
-    // If all direct searches fail, return null (fallback to Google Images)
-    return { wikipediaUrl: null, wikipediaImageUrl: null };
-  } catch (error) {
-    console.error("Wikipedia API error:", error);
-    return { wikipediaUrl: null, wikipediaImageUrl: null };
-  }
-};
 
 export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]> => {
   const modelName = 'gemini-3-pro-preview'; 
@@ -132,22 +59,28 @@ export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]
 
     const results: Artwork[] = JSON.parse(response.text || '[]');
     
-    // Enrich results with Wikipedia data
+    // Enrich results with Wikimedia Commons images if available
     const enrichedResults = await Promise.all(
       results.map(async (artwork) => {
         try {
-          const wikipediaData = await fetchWikipediaData(artwork.title, artwork.artist);
+          // Parse year as number if possible
+          const yearNum = artwork.year ? parseInt(artwork.year.match(/\d{4}/)?.[0] || '') : undefined;
+          const year = isNaN(yearNum || NaN) ? undefined : yearNum;
           
-          return {
-            ...artwork,
-            wikipediaUrl: wikipediaData.wikipediaUrl || undefined,
-            wikipediaImageUrl: wikipediaData.wikipediaImageUrl || undefined,
-            // Use Wikipedia URL as source if available, otherwise fall back to Google Images
-            sourceUrl: wikipediaData.wikipediaUrl || artwork.sourceUrl
-          };
+          const commonsResult = await fetchPaintingImage(artwork.artist, artwork.title, year);
+          
+          if (commonsResult?.imageUrl) {
+            return {
+              ...artwork,
+              imageUrl: commonsResult.imageUrl
+            };
+          }
+          
+          // If no image found, return artwork as-is
+          return artwork;
         } catch (error) {
-          console.error(`Failed to fetch Wikipedia data for ${artwork.title}:`, error);
-          // Return original artwork if Wikipedia fetch fails
+          console.error(`Failed to fetch Commons image for ${artwork.title}:`, error);
+          // Return original artwork if Commons fetch fails
           return artwork;
         }
       })
