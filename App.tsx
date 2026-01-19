@@ -86,6 +86,12 @@ const App: React.FC = () => {
           </>
         )}
       </main>
+
+      <footer className="relative z-10 p-8 text-center">
+        <p className="text-[10px] tracking-[0.2em] opacity-40 text-[#2C2C2C]">
+          Made by David Feldt - <a href="https://buymeacoffee.com/davidfeldt" target="_blank" rel="noopener noreferrer" className="hover:opacity-100 transition-opacity">Buy me a coffee</a>
+        </p>
+      </footer>
     </div>
   );
 };
