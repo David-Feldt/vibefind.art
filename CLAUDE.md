@@ -36,7 +36,7 @@ For local `vercel dev`, env vars come from the Vercel cloud project's **Developm
 
 **AI + enrichment pipeline** (`services/geminiService.ts`) is the core of the app:
 
-1. `findHistoricalArtworks` prompts `gemini-flash-latest` with the vibe translated into art-historical terms, using `googleSearch` grounding and a strict `responseSchema` to get back 4–6 `Artwork` objects (title, artist, year, description, matchReason, palette hex array, sourceUrl).
+1. `findHistoricalArtworks` prompts `gemini-flash-latest` with the vibe translated into art-historical terms, using `googleSearch` grounding to get back 4–6 `Artwork` objects (title, artist, year, description, matchReason, palette hex array, sourceUrl). NOTE: `googleSearch` is **incompatible with `responseSchema`/`responseMimeType`** — setting them makes the model ignore them and return prose, which crashes `JSON.parse`. So the response is parsed defensively via `extractArtworks` (strips code fences, slices first `[` to last `]`) with a one-time retry. Do not re-add `responseSchema` alongside the search tool.
 2. Each result is enriched **in parallel** with two independent image/data sources:
    - `fetchBraveImage` (`services/braveImageService.ts`) → calls the same-origin `/api/brave-image` proxy.
    - `fetchWikipediaData` (inline in `geminiService.ts`) → hits the Wikipedia REST summary API directly, trying several title-normalization strategies and heuristically rejecting artist-bio pages.

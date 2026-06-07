@@ -1,8 +1,38 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import { VibeState, Artwork } from "../types";
 import { fetchBraveImage } from "./braveImageService";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || process.env.API_KEY });
+
+/**
+ * Robustly pull the JSON array out of a Gemini response.
+ *
+ * We use googleSearch grounding, which is incompatible with responseSchema /
+ * responseMimeType — so the model frequently wraps the array in prose,
+ * markdown code fences, or trailing citations. Trusting response.text to be
+ * pure JSON (and calling JSON.parse on it directly) is what caused the
+ * "Unexpected token '.' ... is not valid JSON" crashes. Slice from the first
+ * '[' to the last ']' to ignore anything around the array.
+ */
+const extractArtworks = (raw: string): Artwork[] => {
+  const text = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  const start = text.indexOf('[');
+  const end = text.lastIndexOf(']');
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error(`No JSON array in model response: "${text.slice(0, 120)}"`);
+  }
+
+  const parsed = JSON.parse(text.slice(start, end + 1));
+  if (!Array.isArray(parsed)) {
+    throw new Error('Parsed model response was not a JSON array');
+  }
+  return parsed as Artwork[];
+};
 
 /**
  * Fetches Wikipedia data for an artwork
@@ -97,41 +127,33 @@ export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]
     - Meaning/State: ${vibe.meaningShape > 0.5 ? 'Static/Being' : 'Active/Happening'}.
     - Emotional Tone: Intensity ${vibe.emotionalTone.intensity.toFixed(1)}, Harmony ${vibe.emotionalTone.harmony.toFixed(1)}.
 
-    Return a valid JSON array of objects with these fields: 
+    Return ONLY a raw JSON array (starting with [ and ending with ]) of objects with these fields:
     title, artist, year, description, matchReason, palette (an array of 4-5 hex color codes representing the painting's atmosphere), sourceUrl (A Google Images search link for this specific painting).
+    Do not include any explanation, commentary, markdown, or code fences — output the JSON array and nothing else.
   `;
 
-  try {
+  // googleSearch grounding can't be combined with responseSchema, so the model
+  // returns free-form text that we parse defensively. Retry once, since the
+  // occasional response comes back as prose instead of a JSON array.
+  const generate = async (): Promise<Artwork[]> => {
     const response = await ai.models.generateContent({
       model: modelName,
       contents: prompt,
       config: {
         tools: [{ googleSearch: {} }],
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            properties: {
-              title: { type: Type.STRING },
-              artist: { type: Type.STRING },
-              year: { type: Type.STRING },
-              description: { type: Type.STRING },
-              matchReason: { type: Type.STRING },
-              palette: { 
-                type: Type.ARRAY, 
-                items: { type: Type.STRING },
-                description: "4-5 CSS hex color strings that represent the painting's visual vibe."
-              },
-              sourceUrl: { type: Type.STRING, description: "A search URL to see the painting on Google Images." },
-            },
-            required: ['title', 'artist', 'year', 'description', 'matchReason', 'palette', 'sourceUrl']
-          }
-        }
-      }
+      },
     });
+    return extractArtworks(response.text || '');
+  };
 
-    const results: Artwork[] = JSON.parse(response.text || '[]');
+  try {
+    let results: Artwork[];
+    try {
+      results = await generate();
+    } catch (parseError) {
+      console.warn('Artwork parse failed, retrying once:', parseError);
+      results = await generate();
+    }
 
     // Wikipedia tolerates concurrent requests, so fire those all at once.
     const wikipediaResults = await Promise.all(
