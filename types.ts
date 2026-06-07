@@ -19,6 +19,7 @@ export interface Artwork {
   matchReason: string;
   palette: string[]; // Array of hex colors representing the painting
   sourceUrl: string; // Fallback URL (Google Images)
+  imageUrl?: string; // Primary display image (Brave image search, falls back to Wikipedia)
   wikipediaUrl?: string; // Wikipedia page URL
   wikipediaImageUrl?: string; // Wikipedia image URL
   citations?: string[];

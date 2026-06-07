@@ -1,5 +1,6 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { VibeState, Artwork } from "../types";
+import { fetchBraveImage } from "./braveImageService";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || process.env.API_KEY });
 
@@ -78,7 +79,7 @@ const fetchWikipediaData = async (title: string, artist: string): Promise<{
 };
 
 export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]> => {
-  const modelName = 'gemini-3-pro-preview'; 
+  const modelName = 'gemini-flash-latest'; // Gemini Flash 3.1
 
   const prompt = `
     Find 4-6 REAL historical paintings or artworks that match this specific visual and emotional vibe.
@@ -131,27 +132,51 @@ export const findHistoricalArtworks = async (vibe: VibeState): Promise<Artwork[]
     });
 
     const results: Artwork[] = JSON.parse(response.text || '[]');
-    
-    // Enrich results with Wikipedia data
-    const enrichedResults = await Promise.all(
-      results.map(async (artwork) => {
-        try {
-          const wikipediaData = await fetchWikipediaData(artwork.title, artwork.artist);
-          
-          return {
-            ...artwork,
-            wikipediaUrl: wikipediaData.wikipediaUrl || undefined,
-            wikipediaImageUrl: wikipediaData.wikipediaImageUrl || undefined,
-            // Use Wikipedia URL as source if available, otherwise fall back to Google Images
-            sourceUrl: wikipediaData.wikipediaUrl || artwork.sourceUrl
-          };
-        } catch (error) {
-          console.error(`Failed to fetch Wikipedia data for ${artwork.title}:`, error);
-          // Return original artwork if Wikipedia fetch fails
-          return artwork;
-        }
-      })
+
+    // Wikipedia tolerates concurrent requests, so fire those all at once.
+    const wikipediaResults = await Promise.all(
+      results.map((artwork) =>
+        fetchWikipediaData(artwork.title, artwork.artist).catch((error) => {
+          console.error(`Wikipedia enrich failed for ${artwork.title}:`, error);
+          return { wikipediaUrl: null, wikipediaImageUrl: null };
+        })
+      )
     );
+
+    // Brave's free tier rate-limits to ~1 request/second, so these MUST be
+    // spaced out sequentially. Firing them concurrently makes Brave return 429
+    // for all but one, and the proxy turns that into a null image — which is
+    // why only one artwork used to get a real picture.
+    const braveResults: Awaited<ReturnType<typeof fetchBraveImage>>[] = [];
+    for (let i = 0; i < results.length; i++) {
+      if (i > 0) await new Promise((r) => setTimeout(r, 1200));
+      const braveImage = await fetchBraveImage(results[i].title, results[i].artist).catch(
+        (error) => {
+          console.error(`Brave enrich failed for ${results[i].title}:`, error);
+          return { imageUrl: null, sourceUrl: null };
+        }
+      );
+      braveResults.push(braveImage);
+    }
+
+    const enrichedResults = results.map((artwork, i) => {
+      const braveImage = braveResults[i];
+      const wikipediaData = wikipediaResults[i];
+
+      // Prefer Brave's image, fall back to Wikipedia's thumbnail.
+      const imageUrl =
+        braveImage.imageUrl || wikipediaData.wikipediaImageUrl || undefined;
+
+      return {
+        ...artwork,
+        imageUrl,
+        wikipediaUrl: wikipediaData.wikipediaUrl || undefined,
+        wikipediaImageUrl: wikipediaData.wikipediaImageUrl || undefined,
+        // Link priority: Wikipedia page > Brave source page > Google Images
+        sourceUrl:
+          wikipediaData.wikipediaUrl || braveImage.sourceUrl || artwork.sourceUrl,
+      };
+    });
 
     return enrichedResults;
   } catch (error) {
