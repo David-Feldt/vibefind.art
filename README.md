@@ -1,20 +1,19 @@
 # Vibe Find Art
 
-An interactive tool that translates your visual 'vibe' into historical artwork recommendations using AI.
+Translate a visual "vibe" into real historical artwork recommendations, inside Claude and ChatGPT.
 
-## Setup
+Vibe Find is an [MCP App](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp): an interactive picker and gallery that render inside the chat. The user's own Claude or ChatGPT plan picks the artworks; this server adds real images and sources.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Use it
 
-2. Set your Gemini API key in `.env.local`:
-   ```
-   GEMINI_API_KEY=your_api_key_here
-   ```
+Add `https://vibefind.art/api/mcp` as a custom connector (Claude) or a developer-mode app (ChatGPT), then ask: *"Open Vibe Find"*.
 
-3. Run the app:
-   ```bash
-   npm run dev
-   ```
+## Develop
+
+```bash
+npm install
+npm run build      # widget + landing page
+vercel dev         # landing page + /api/mcp + /api/img
+```
+
+Set `BRAVE_API_KEY` in the Vercel project env (Development + Production). See `CLAUDE.md` for architecture.
