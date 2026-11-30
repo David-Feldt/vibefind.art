@@ -2,8 +2,8 @@ import React from 'react';
 
 /**
  * Vibe Find is deprecated. This is now a static page: what it was, with
- * screenshots of the picker and gallery. The MCP server code (api/, widget/)
- * stays in the repo for reference but is not deployed (see .vercelignore).
+ * screenshots of the picker and gallery. The app code stays in the repo for
+ * reference but only this page is deployed (see .vercelignore).
  */
 
 const steps: { src: string; title: string; caption: string; wide?: boolean }[] = [
@@ -14,7 +14,7 @@ const steps: { src: string; title: string; caption: string; wide?: boolean }[] =
   {
     src: '/screenshots/5-gallery.png',
     title: 'The gallery',
-    caption: 'The model picked real artworks; the server found images and Wikipedia sources for each.',
+    caption: 'Real historical artworks matched to your vibe, each with an image, a palette and a link to the original.',
     wide: true,
   },
 ];
@@ -43,13 +43,14 @@ const App: React.FC = () => (
           Find the art that matched your vibe
         </h1>
         <p className="text-[#2C2C2C]/60 italic text-lg max-w-2xl mx-auto leading-relaxed">
-          Vibe Find was an app for Claude and ChatGPT: describe a concept, place it on visual and emotional
-          scales, and discover real historical masterpieces that resonate. It is no longer running. This is
-          what it looked like.
+          Vibe Find translated a visual vibe into real historical artwork: describe a concept, place it on
+          visual and emotional scales, and discover masterpieces that resonate. It is no longer running.
+          This is what it looked like.
         </p>
+        <p className="mt-8 text-[10px] tracking-[0.4em] uppercase opacity-50">Created December 2025</p>
       </section>
 
-      <section className="pb-24 space-y-20">
+      <section className="pb-32 space-y-20">
         {steps.map((s, i) => (
           <figure key={s.src} className={s.wide ? '' : 'max-w-2xl mx-auto'}>
             <Eyebrow>{s.wide ? 'Result' : `Step ${i + 1}`}</Eyebrow>
@@ -65,14 +66,6 @@ const App: React.FC = () => (
         ))}
       </section>
 
-      <section className="pb-32 text-center">
-        <Eyebrow>Why it was retired</Eyebrow>
-        <p className="text-sm text-[#2C2C2C]/60 font-light max-w-xl mx-auto leading-relaxed">
-          The picker had to post your vibe into the chat as a message so the model would choose the artworks,
-          and chat apps don't yet offer a way to do that invisibly. Asking Claude or ChatGPT for art in plain
-          words works just as well.
-        </p>
-      </section>
     </main>
 
     <footer className="relative z-10 p-8 text-center">
