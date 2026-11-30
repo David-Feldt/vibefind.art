@@ -135,9 +135,11 @@ const handle = async (req: Request): Promise<Response> => {
   // application/json and text/event-stream. Some hosts (ChatGPT) send only
   // one, and then surface the failure as an OAuth error. We always answer
   // with plain JSON (enableJsonResponse), so accept whatever the client sends.
+  // Build a fresh Request: on Vercel's runtime `new Request(req, { headers })`
+  // keeps the original Accept header.
   const headers = new Headers(req.headers);
   headers.set('accept', 'application/json, text/event-stream');
-  const normalized = new Request(req, { headers });
+  const normalized = new Request(req.url, { method: req.method, headers, body: await req.text() });
 
   const server = createServer(baseUrlFor(req));
   const transport = new WebStandardStreamableHTTPServerTransport({
