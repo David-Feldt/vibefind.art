@@ -131,15 +131,32 @@ const baseUrlFor = (req: Request) => {
 };
 
 const handle = async (req: Request): Promise<Response> => {
+  // The SDK 406s any POST whose Accept header doesn't list BOTH
+  // application/json and text/event-stream. Some hosts (ChatGPT) send only
+  // one, and then surface the failure as an OAuth error. We always answer
+  // with plain JSON (enableJsonResponse), so accept whatever the client sends.
+  const headers = new Headers(req.headers);
+  headers.set('accept', 'application/json, text/event-stream');
+  const normalized = new Request(req, { headers });
+
   const server = createServer(baseUrlFor(req));
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
   await server.connect(transport);
-  return transport.handleRequest(req);
+  return transport.handleRequest(normalized);
 };
 
-export const GET = handle;
+// Stateless server: there is no server-initiated SSE stream or session to
+// delete. 405 tells clients to just use POST (an open GET stream would hang
+// until the function timeout).
+const methodNotAllowed = () =>
+  new Response(
+    JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }),
+    { status: 405, headers: { Allow: 'POST', 'Content-Type': 'application/json' } },
+  );
+
+export const GET = methodNotAllowed;
 export const POST = handle;
-export const DELETE = handle;
+export const DELETE = methodNotAllowed;
