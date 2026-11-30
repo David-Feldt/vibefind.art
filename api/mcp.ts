@@ -20,8 +20,8 @@
 import { McpServer, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
 import { z } from 'zod';
-import { enrichArtworks } from './_lib/enrich';
-import { WIDGET_HTML } from './_lib/widget-html.generated';
+import { enrichArtworks } from './_lib/enrich.js';
+import { WIDGET_HTML } from './_lib/widget-html.generated.js';
 
 // Bump the version suffix whenever the widget changes, so hosts that cache
 // resources by URI pick up the new HTML.
