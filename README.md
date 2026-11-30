@@ -1,6 +1,6 @@
 # Vibe Find Art
 
-> **Deprecated.** This project is no longer hosted. The code stays here for reference, and you can still run it yourself (see [Run it yourself](#run-it-yourself)).
+> **Deprecated.** The app is no longer hosted; [vibefind.art.d5f.ca](https://vibefind.art.d5f.ca) is a static page showing what it looked like. The code stays here for reference, and you can still run it yourself (see [Run it yourself](#run-it-yourself)).
 
 Translate a visual "vibe" into real historical artwork recommendations, inside Claude and ChatGPT.
 
@@ -10,23 +10,23 @@ Vibe Find is an [MCP App](https://modelcontextprotocol.io/seps/1865-mcp-apps-int
 
 **1. Describe a concept**
 
-![Concept step](docs/screenshots/1-concept.png)
+![Concept step](public/screenshots/1-concept.png)
 
 **2. Place it on visual scales: abstract ↔ structured, muted ↔ vibrant**
 
-![Visual logic step](docs/screenshots/2-visual-logic.png)
+![Visual logic step](public/screenshots/2-visual-logic.png)
 
 **3. Action or state?**
 
-![Meaning step](docs/screenshots/3-meaning.png)
+![Meaning step](public/screenshots/3-meaning.png)
 
 **4. Emotional tone: calm ↔ intense, harmonious ↔ unsettling**
 
-![Emotion step](docs/screenshots/4-emotion.png)
+![Emotion step](public/screenshots/4-emotion.png)
 
 **5. The model picks real artworks; the server finds images and Wikipedia sources**
 
-![Gallery](docs/screenshots/5-gallery.png)
+![Gallery](public/screenshots/5-gallery.png)
 
 ## Why it was retired
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-> **Deprecated (2026-11-30):** no longer hosted; kept as a public reference repo. README has screenshots in `docs/screenshots/`.
+> **Deprecated (2026-11-30):** the MCP app is no longer hosted. Vercel deploys only the static landing page (`App.tsx`, screenshots in `public/screenshots/`) to vibefind.art.d5f.ca; `api/` is excluded via `.vercelignore` and `vercel.json` builds with `vite build` only. To revive the app, restore the old `vercel.json` (build: `npm run build`, `functions` for `api/mcp.ts`) and delete `.vercelignore`.
 
 Vibe Find Art (vibefind.art) — an **MCP App** for Claude and ChatGPT that translates a user's visual "vibe" into real historical artwork recommendations. The host model (Claude / ChatGPT, on the user's own plan) does all the reasoning; this repo has **no LLM API key and no AI calls**. Deployed on Vercel.
 
